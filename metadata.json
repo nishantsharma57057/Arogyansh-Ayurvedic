@@ -1,0 +1,6 @@
+{
+  "name": "Arogyansh Ayurvedic",
+  "description": "India's Nano-Formulated Ayurvedic Wellness Storefront featuring 100% plant-based, FSSAI & GMP certified herbal formulations powered by BioEnhance technology.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
