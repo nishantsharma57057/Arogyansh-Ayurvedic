@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ConcernId,
-  INITIAL_ORDERS,
+  getProductBySlug,
   OrderRecord,
   Product,
   PRODUCTS,
@@ -19,25 +19,95 @@ import { ConcernsAndPromise } from './components/ConcernsAndPromise';
 import { ReviewsAndNewsletter } from './components/ReviewsAndNewsletter';
 import { Footer } from './components/Footer';
 import { CartDrawer, CartItem } from './components/CartDrawer';
-import {
-  AccountModal,
-  PolicyModal,
-  ProductModal,
-  WishlistDrawer,
-} from './components/StoreModals';
+import { AccountModal, WishlistDrawer } from './components/StoreModals';
+import { ProductPage } from './components/ProductPage';
+import { PolicyPages, PolicyRoute } from './components/PolicyPages';
+import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import { trackAddToCart, trackPageView } from './utils/metaPixel';
+
+const POLICY_ROUTES: PolicyRoute[] = [
+  '/privacy-policy',
+  '/terms',
+  '/refund-policy',
+  '/shipping',
+  '/contact',
+];
+
+const POLICY_TITLES: Record<PolicyRoute, string> = {
+  '/privacy-policy': 'Privacy Policy — Arogyansh Ayurvedic',
+  '/terms': 'Terms of Service — Arogyansh Ayurvedic',
+  '/refund-policy': 'Returns & Refunds Policy — Arogyansh Ayurvedic',
+  '/shipping': 'Shipping Information — Arogyansh Ayurvedic',
+  '/contact': 'Contact Us — Arogyansh Ayurvedic',
+};
+
+function normalizePath(pathname: string): string {
+  if (!pathname || pathname === '/') return '/';
+  const cleaned = pathname.replace(/\/+$/, '');
+  return cleaned || '/';
+}
 
 export default function App() {
+  const [currentPath, setCurrentPath] = useState<string>(() =>
+    normalizePath(window.location.pathname)
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedConcern, setSelectedConcern] = useState<ConcernId>('all');
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
   const [wishlistIds, setWishlistIds] = useState<string[]>([]);
-  const [orders, setOrders] = useState<OrderRecord[]>(INITIAL_ORDERS);
+  const [sessionOrders, setSessionOrders] = useState<OrderRecord[]>([]);
 
   const [cartOpen, setCartOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [activeProduct, setActiveProduct] = useState<Product | null>(null);
-  const [policyTopic, setPolicyTopic] = useState<string | null>(null);
+
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    const onPopState = () => {
+      setCurrentPath(normalizePath(window.location.pathname));
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const navigate = useCallback((path: string) => {
+    const normalized = normalizePath(path);
+    if (normalized !== normalizePath(window.location.pathname)) {
+      window.history.pushState({}, '', normalized);
+    }
+    setCurrentPath(normalized);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
+  const activePolicyRoute = useMemo<PolicyRoute | null>(() => {
+    return POLICY_ROUTES.includes(currentPath as PolicyRoute)
+      ? (currentPath as PolicyRoute)
+      : null;
+  }, [currentPath]);
+
+  const activeProduct = useMemo<Product | null>(() => {
+    if (currentPath === '/' || activePolicyRoute) return null;
+    const slug = currentPath.slice(1);
+    return getProductBySlug(slug) ?? null;
+  }, [currentPath, activePolicyRoute]);
+
+  // Update document title and fire Meta Pixel PageView on SPA navigation
+  useEffect(() => {
+    if (activeProduct) {
+      document.title = `${activeProduct.name} — Arogyansh Ayurvedic`;
+    } else if (activePolicyRoute) {
+      document.title = POLICY_TITLES[activePolicyRoute];
+    } else {
+      document.title = 'Arogyansh Ayurvedic — Healthy Life, Live Strong';
+    }
+
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+    } else {
+      trackPageView();
+    }
+  }, [currentPath, activeProduct, activePolicyRoute]);
 
   const filteredProducts = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -66,44 +136,71 @@ export default function App() {
     [cartItems]
   );
 
-  const scrollToSection = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
-  const handleSelectConcernAndScroll = (concern: ConcernId) => {
-    setSelectedConcern(concern);
-    scrollToSection('products');
-  };
-
-  const handleAddToCartWithPack = (product: Product, packIndex = 0) => {
-    const pack = product.packOptions[packIndex] ?? product.packOptions[0];
-    const itemKey = `${product.id}__${pack.label}`;
-
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.key === itemKey);
-      if (existing) {
-        return prev.map((item) =>
-          item.key === itemKey ? { ...item, quantity: item.quantity + 1 } : item
-        );
+  const scrollToSection = useCallback(
+    (sectionId: string) => {
+      if (currentPath !== '/') {
+        window.history.pushState({}, '', '/');
+        setCurrentPath('/');
+        window.setTimeout(() => {
+          document
+            .getElementById(sectionId)
+            ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 80);
+        return;
       }
-      return [
-        ...prev,
-        {
-          key: itemKey,
-          productId: product.id,
-          name: product.name,
-          packLabel: pack.label,
-          price: pack.price,
-          mrp: pack.mrp,
-          image: product.image,
-          quantity: 1,
-        },
-      ];
-    });
-  };
+      document
+        .getElementById(sectionId)
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    },
+    [currentPath]
+  );
+
+  const handleSelectConcernAndScroll = useCallback(
+    (concern: ConcernId) => {
+      setSelectedConcern(concern);
+      scrollToSection('products');
+    },
+    [scrollToSection]
+  );
+
+  const handleAddToCartWithPack = useCallback(
+    (product: Product, packIndex = 0) => {
+      const pack = product.packOptions[packIndex] ?? product.packOptions[0];
+      const itemKey = `${product.id}__${pack.label}`;
+
+      trackAddToCart({
+        id: product.id,
+        name: `${product.name} (${pack.label})`,
+        price: pack.price,
+        quantity: 1,
+      });
+
+      setCartItems((prev) => {
+        const existing = prev.find((item) => item.key === itemKey);
+        if (existing) {
+          return prev.map((item) =>
+            item.key === itemKey
+              ? { ...item, quantity: item.quantity + 1 }
+              : item
+          );
+        }
+        return [
+          ...prev,
+          {
+            key: itemKey,
+            productId: product.id,
+            name: product.name,
+            packLabel: pack.label,
+            price: pack.price,
+            mrp: pack.mrp,
+            image: product.image,
+            quantity: 1,
+          },
+        ];
+      });
+    },
+    []
+  );
 
   const handleUpdateQty = (key: string, delta: number) => {
     setCartItems((prev) =>
@@ -128,7 +225,7 @@ export default function App() {
   };
 
   const handleOrderPlaced = (newOrder: OrderRecord) => {
-    setOrders((prev) => [newOrder, ...prev]);
+    setSessionOrders((prev) => [newOrder, ...prev]);
     setCartItems([]);
   };
 
@@ -136,13 +233,19 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-white text-[#13261A]">
       <Navbar
         searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
+        onSearchChange={(val) => {
+          setSearchQuery(val);
+          if (currentPath !== '/' && val.trim() !== '') {
+            navigate('/');
+          }
+        }}
         cartCount={totalCartCount}
         wishlistCount={wishlistIds.length}
         onOpenCart={() => setCartOpen(true)}
         onOpenWishlist={() => setWishlistOpen(true)}
         onOpenAccount={() => setAccountOpen(true)}
         onNavigateSection={scrollToSection}
+        onNavigate={navigate}
         onResetFilters={() => {
           setSelectedConcern('all');
           setSearchQuery('');
@@ -150,40 +253,60 @@ export default function App() {
       />
 
       <main className="flex-1">
-        <HeroSection
-          onShopNow={() => scrollToSection('products')}
-          onExploreScience={() => scrollToSection('science')}
-        />
+        {activeProduct ? (
+          <ProductPage
+            product={activeProduct}
+            wishlistIds={wishlistIds}
+            onToggleWishlist={handleToggleWishlist}
+            onAddToCartWithPack={(product, packIdx) => {
+              handleAddToCartWithPack(product, packIdx);
+              setCartOpen(true);
+            }}
+            onNavigate={navigate}
+          />
+        ) : activePolicyRoute ? (
+          <PolicyPages route={activePolicyRoute} onNavigate={navigate} />
+        ) : (
+          <>
+            <HeroSection
+              onShopNow={() => scrollToSection('products')}
+              onExploreScience={() => scrollToSection('science')}
+            />
 
-        <ProductCatalog
-          products={filteredProducts}
-          selectedConcern={selectedConcern}
-          onSelectConcern={setSelectedConcern}
-          searchQuery={searchQuery}
-          onClearSearch={() => setSearchQuery('')}
-          wishlistIds={wishlistIds}
-          onToggleWishlist={handleToggleWishlist}
-          onAddToCart={(product) => handleAddToCartWithPack(product, 0)}
-          onOpenProduct={setActiveProduct}
-        />
+            <ProductCatalog
+              products={filteredProducts}
+              selectedConcern={selectedConcern}
+              onSelectConcern={setSelectedConcern}
+              searchQuery={searchQuery}
+              onClearSearch={() => setSearchQuery('')}
+              wishlistIds={wishlistIds}
+              onToggleWishlist={handleToggleWishlist}
+              onAddToCart={(product) => handleAddToCartWithPack(product, 0)}
+              onNavigate={navigate}
+            />
 
-        <ScienceSection />
+            <ScienceSection />
 
-        <ConcernsAndPromise
-          selectedConcern={selectedConcern}
-          onSelectConcernAndScroll={handleSelectConcernAndScroll}
-        />
+            <ConcernsAndPromise
+              selectedConcern={selectedConcern}
+              onSelectConcernAndScroll={handleSelectConcernAndScroll}
+            />
 
-        <ReviewsAndNewsletter />
+            <ReviewsAndNewsletter />
+          </>
+        )}
       </main>
 
       <Footer
         onSelectConcernAndScroll={handleSelectConcernAndScroll}
         onNavigateSection={scrollToSection}
-        onOpenPolicyModal={setPolicyTopic}
+        onNavigate={navigate}
       />
 
-      {/* Interactive Drawers & Modals */}
+      {/* Floating WhatsApp Button visible on every page */}
+      <FloatingWhatsApp />
+
+      {/* Interactive Drawers & Track Order Modal */}
       <CartDrawer
         open={cartOpen}
         onClose={() => setCartOpen(false)}
@@ -202,27 +325,13 @@ export default function App() {
           handleAddToCartWithPack(product, 0);
           setCartOpen(true);
         }}
-      />
-
-      <ProductModal
-        key={activeProduct?.id ?? 'none'}
-        product={activeProduct}
-        onClose={() => setActiveProduct(null)}
-        onAddToCartWithPack={(product, packIdx) => {
-          handleAddToCartWithPack(product, packIdx);
-          setCartOpen(true);
-        }}
+        onNavigate={navigate}
       />
 
       <AccountModal
         open={accountOpen}
         onClose={() => setAccountOpen(false)}
-        orders={orders}
-      />
-
-      <PolicyModal
-        topic={policyTopic}
-        onClose={() => setPolicyTopic(null)}
+        sessionOrders={sessionOrders}
       />
     </div>
   );

@@ -9,8 +9,17 @@ import {
   CheckCircle2,
   ShieldCheck,
   Tag,
+  MessageCircle,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { OrderRecord } from '../data/storeData';
+import {
+  buildCartCheckoutWhatsAppMessage,
+  buildWhatsAppUrl,
+  DISPLAY_PHONE,
+} from '../utils/whatsapp';
+import { trackInitiateCheckout, trackLead } from '../utils/metaPixel';
 
 export interface CartItem {
   key: string;
@@ -34,6 +43,8 @@ interface CartDrawerProps {
 
 const FREE_SHIPPING_THRESHOLD = 999;
 
+type PaymentOption = 'Cash on Delivery' | 'UPI (payment link WhatsApp par milega)';
+
 export const CartDrawer: React.FC<CartDrawerProps> = ({
   open,
   onClose,
@@ -53,13 +64,14 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
   const [address, setAddress] = useState('');
   const [city, setCity] = useState('');
   const [pincode, setPincode] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'UPI' | 'Card' | 'COD'>(
-    'UPI'
-  );
+  const [paymentMethod, setPaymentMethod] =
+    useState<PaymentOption>('Cash on Delivery');
   const [formError, setFormError] = useState('');
   const [confirmedOrder, setConfirmedOrder] = useState<OrderRecord | null>(
     null
   );
+  const [lastOrderMessage, setLastOrderMessage] = useState('');
+  const [copied, setCopied] = useState(false);
 
   if (!open) return null;
 
@@ -95,22 +107,62 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     }
   };
 
+  const handleProceedToCheckout = () => {
+    trackInitiateCheckout({
+      contentIds: items.map((i) => i.productId),
+      numItems: items.reduce((s, i) => s + i.quantity, 0),
+      value: finalTotal,
+    });
+    setStep('checkout');
+  };
+
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanPhone = phone.replace(/\D/g, '');
+    const cleanPin = pincode.replace(/\D/g, '');
+
     if (
       !fullName.trim() ||
-      phone.trim().length < 10 ||
+      cleanPhone.length < 10 ||
       !address.trim() ||
       !city.trim() ||
-      pincode.trim().length < 6
+      cleanPin.length < 6
     ) {
       setFormError(
-        'Please complete your name, 10-digit phone number, address, city, and 6-digit PIN code.'
+        'Please complete your name, 10-digit mobile number, delivery address, city, and 6-digit PIN code.'
       );
       return;
     }
 
-    const orderNumber = `ARG-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+    const orderNumber = `ARG-${Math.floor(100000 + Math.random() * 900000)}`;
+    const message = buildCartCheckoutWhatsAppMessage({
+      orderId: orderNumber,
+      items: items.map((i) => ({
+        name: i.name,
+        packLabel: i.packLabel,
+        quantity: i.quantity,
+        price: i.price,
+      })),
+      subtotal,
+      promoDiscount,
+      shippingFee,
+      finalTotal,
+      paymentMethod,
+      fullName: fullName.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
+      city: city.trim(),
+      pincode: pincode.trim(),
+    });
+    const whatsappUrl = buildWhatsAppUrl(message);
+
+    // Fire Meta Pixel Lead event on Confirm Order on WhatsApp
+    trackLead({
+      contentName: 'Confirm Order on WhatsApp',
+      contentIds: items.map((i) => i.productId),
+      value: finalTotal,
+    });
+
     const newOrder: OrderRecord = {
       id: orderNumber,
       date: new Date().toLocaleDateString('en-IN', {
@@ -118,11 +170,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         day: 'numeric',
         year: 'numeric',
       }),
-      status: 'Confirmed — Preparing Shipment',
-      paymentMethod:
-        paymentMethod === 'COD'
-          ? 'Cash on Delivery'
-          : `${paymentMethod} (Paid)`,
+      status: 'Sent on WhatsApp — Pending Confirmation',
+      paymentMethod,
       total: finalTotal,
       customerName: fullName.trim(),
       city: city.trim(),
@@ -132,12 +181,34 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         quantity: i.quantity,
         price: i.price,
       })),
+      whatsappUrl,
     };
 
     setFormError('');
+    setLastOrderMessage(message);
     setConfirmedOrder(newOrder);
     onOrderPlaced(newOrder);
     setStep('confirmed');
+
+    // Trigger opening WhatsApp via synthetic anchor click (respects noreferrer and works cleanly on mobile/desktop)
+    const link = document.createElement('a');
+    link.href = whatsappUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
+
+  const handleCopyMessage = async () => {
+    if (!lastOrderMessage) return;
+    try {
+      await navigator.clipboard.writeText(lastOrderMessage);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // Fallback ignored silently if clipboard unavailable
+    }
   };
 
   const handleCloseDrawer = () => {
@@ -169,8 +240,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <ShoppingBag className="w-5 h-5 text-[#133A22]" />
             <h2 className="text-[17px] font-bold text-[#133A22]">
               {step === 'cart' && 'Your Wellness Bag'}
-              {step === 'checkout' && 'Delivery & Payment'}
-              {step === 'confirmed' && 'Order Confirmed'}
+              {step === 'checkout' && 'WhatsApp Order & Delivery'}
+              {step === 'confirmed' && 'Order Ready on WhatsApp'}
             </h2>
           </div>
           <button
@@ -186,13 +257,12 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Step 1: Cart Items */}
         {step === 'cart' && (
           <>
-            {/* Free Shipping Meter */}
             {items.length > 0 && (
               <div className="px-6 py-3 bg-[#F6F7F2] border-b border-[#E5E8DD]">
                 <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[#133A22]">
                   <Truck className="w-4 h-4 text-[#B8933C] shrink-0" />
                   {remainingForFreeShipping === 0 ? (
-                    <span>You unlocked FREE Express Shipping across India!</span>
+                    <span>You unlocked FREE Shipping across India!</span>
                   ) : (
                     <span>
                       Add{' '}
@@ -212,7 +282,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               </div>
             )}
 
-            {/* Item List */}
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
               {items.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center py-14">
@@ -231,7 +300,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     onClick={handleCloseDrawer}
                     className="mt-6 px-6 py-2.5 rounded-md bg-[#133A22] text-white text-[13px] font-semibold hover:bg-[#1B4D2E] transition-colors cursor-pointer"
                   >
-                    Browse Best Sellers
+                    Browse Formulations
                   </button>
                 </div>
               ) : (
@@ -304,7 +373,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
               )}
             </div>
 
-            {/* Cart Footer Summary */}
             {items.length > 0 && (
               <div className="px-6 py-5 border-t border-[#E5E8DD] bg-[#FBFBF9] space-y-4">
                 <form onSubmit={handleApplyPromo} className="flex gap-2">
@@ -366,7 +434,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
                 <button
                   type="button"
-                  onClick={() => setStep('checkout')}
+                  onClick={handleProceedToCheckout}
                   className="w-full h-12 rounded-md bg-[#133A22] text-white text-[14px] font-bold hover:bg-[#1B4D2E] transition-colors cursor-pointer"
                 >
                   Proceed to Checkout
@@ -376,7 +444,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
           </>
         )}
 
-        {/* Step 2: Checkout Form */}
+        {/* Step 2: WhatsApp Checkout Form */}
         {step === 'checkout' && (
           <form
             onSubmit={handlePlaceOrder}
@@ -401,7 +469,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="e.g. Rohan Verma"
+                  placeholder="Enter your full name"
                   className="w-full h-10 px-3.5 rounded-md border border-[#D9DDD0] text-[13.5px] focus:outline-none focus:border-[#133A22]"
                 />
               </div>
@@ -441,7 +509,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    placeholder="Mumbai"
+                    placeholder="City"
                     className="w-full h-10 px-3.5 rounded-md border border-[#D9DDD0] text-[13.5px] focus:outline-none focus:border-[#133A22]"
                   />
                 </div>
@@ -453,7 +521,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     type="text"
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
-                    placeholder="400001"
+                    placeholder="6-digit PIN"
                     className="w-full h-10 px-3.5 rounded-md border border-[#D9DDD0] text-[13.5px] focus:outline-none focus:border-[#133A22]"
                   />
                 </div>
@@ -463,19 +531,24 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 <span className="block text-[12px] font-semibold text-[#2A3C30] mb-2">
                   Payment Method
                 </span>
-                <div className="grid grid-cols-3 gap-2">
-                  {(['UPI', 'Card', 'COD'] as const).map((method) => (
+                <div className="space-y-2">
+                  {(
+                    [
+                      'Cash on Delivery',
+                      'UPI (payment link WhatsApp par milega)',
+                    ] as const
+                  ).map((method) => (
                     <button
                       key={method}
                       type="button"
                       onClick={() => setPaymentMethod(method)}
-                      className={`py-2.5 rounded-md border text-[12.5px] font-semibold transition-colors cursor-pointer ${
+                      className={`w-full px-3.5 py-2.5 rounded-md border text-left text-[13px] font-semibold transition-colors cursor-pointer ${
                         paymentMethod === method
                           ? 'bg-[#133A22] text-white border-[#133A22]'
                           : 'bg-white text-[#2A3C30] border-[#D9DDD0] hover:border-[#133A22]'
                       }`}
                     >
-                      {method === 'COD' ? 'Cash on Delivery' : method}
+                      {method}
                     </button>
                   ))}
                 </div>
@@ -487,58 +560,81 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                 </p>
               )}
 
-              <div className="flex items-center gap-2 text-[12px] text-[#526356] pt-1">
-                <ShieldCheck className="w-4 h-4 text-[#6B7540] shrink-0" />
+              <div className="flex items-start gap-2 text-[12px] text-[#526356] pt-1">
+                <ShieldCheck className="w-4 h-4 text-[#6B7540] shrink-0 mt-0.5" />
                 <span>
-                  100% Authentic Arogyansh Formulations · Dispatched within 24
-                  hours
+                  Clicking below opens your pre-filled order directly on our
+                  official WhatsApp desk ({DISPLAY_PHONE}).
                 </span>
               </div>
             </div>
 
-            <div className="px-6 py-4 border-t border-[#E5E8DD] bg-[#FBFBF9] flex gap-3">
+            <div className="px-6 py-4 border-t border-[#E5E8DD] bg-[#FBFBF9] flex gap-2.5">
               <button
                 type="button"
                 onClick={() => setStep('cart')}
-                className="h-11 px-4 rounded-md border border-[#D9DDD0] text-[13px] font-semibold text-[#2A3C30] hover:bg-[#F6F7F2] cursor-pointer"
+                className="h-12 px-4 rounded-md border border-[#D9DDD0] text-[13px] font-semibold text-[#2A3C30] hover:bg-[#F6F7F2] cursor-pointer shrink-0"
               >
                 Back
               </button>
               <button
                 type="submit"
-                className="flex-1 h-11 rounded-md bg-[#133A22] text-white text-[14px] font-bold hover:bg-[#1B4D2E] transition-colors cursor-pointer"
+                className="flex-1 h-12 px-3 rounded-md bg-[#16823F] hover:bg-[#126C34] text-white text-[13.5px] font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               >
-                Confirm Order · ₹{finalTotal.toLocaleString('en-IN')}
+                <MessageCircle className="w-4 h-4 shrink-0" />
+                Confirm Order on WhatsApp · ₹{finalTotal.toLocaleString('en-IN')}
               </button>
             </div>
           </form>
         )}
 
-        {/* Step 3: Confirmation Receipt */}
+        {/* Step 3: WhatsApp Order Confirmation Fallback & Summary */}
         {step === 'confirmed' && confirmedOrder && (
-          <div className="flex-1 overflow-y-auto px-6 py-8 flex flex-col items-center text-center">
-            <div className="w-16 h-16 rounded-full bg-[#EBF1EB] flex items-center justify-center text-[#133A22]">
+          <div className="flex-1 overflow-y-auto px-6 py-7 flex flex-col items-center text-center">
+            <div className="w-16 h-16 rounded-full bg-[#EBF1EB] flex items-center justify-center text-[#16823F]">
               <CheckCircle2 className="w-9 h-9" />
             </div>
-            <h3 className="mt-4 text-[21px] font-extrabold text-[#133A22]">
-              Order #{confirmedOrder.id} Confirmed
+            <h3 className="mt-4 text-[20px] font-extrabold text-[#133A22]">
+              Order #{confirmedOrder.id} Ready
             </h3>
             <p className="mt-1.5 text-[13.5px] text-[#526356]">
-              Thank you, {confirmedOrder.customerName}. Your Arogyansh Ayurvedic
-              formulations are being prepared for dispatch to{' '}
-              {confirmedOrder.city}.
+              Send the pre-filled WhatsApp message to{' '}
+              <strong className="text-[#133A22]">{DISPLAY_PHONE}</strong> to
+              finalize your delivery to {confirmedOrder.city}.
             </p>
 
-            <div className="mt-6 w-full text-left p-4 rounded-xl bg-[#F6F7F2] border border-[#E5E8DD] space-y-2.5 text-[13px]">
-              <div className="flex justify-between">
-                <span className="text-[#526356]">Status</span>
-                <span className="font-semibold text-[#133A22]">
-                  {confirmedOrder.status}
-                </span>
-              </div>
-              <div className="flex justify-between">
+            <a
+              href={confirmedOrder.whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-5 w-full h-12 rounded-md bg-[#16823F] hover:bg-[#126C34] text-white text-[14px] font-bold inline-flex items-center justify-center gap-2 transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Open WhatsApp to Send Order
+            </a>
+
+            <button
+              type="button"
+              onClick={handleCopyMessage}
+              className="mt-2.5 w-full h-10 rounded-md border border-[#D9DDD0] text-[#133A22] text-[12.5px] font-semibold inline-flex items-center justify-center gap-1.5 hover:bg-[#F6F7F2] cursor-pointer"
+            >
+              {copied ? (
+                <>
+                  <Check className="w-3.5 h-3.5 text-[#16823F]" />
+                  Order Details Copied
+                </>
+              ) : (
+                <>
+                  <Copy className="w-3.5 h-3.5" />
+                  Copy Order Details
+                </>
+              )}
+            </button>
+
+            <div className="mt-5 w-full text-left p-4 rounded-xl bg-[#F6F7F2] border border-[#E5E8DD] space-y-2 text-[13px]">
+              <div className="flex justify-between gap-2">
                 <span className="text-[#526356]">Payment</span>
-                <span className="font-semibold text-[#13261A]">
+                <span className="font-semibold text-[#13261A] text-right">
                   {confirmedOrder.paymentMethod}
                 </span>
               </div>
@@ -566,7 +662,7 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
             <button
               type="button"
               onClick={handleCloseDrawer}
-              className="mt-7 w-full h-11 rounded-md bg-[#133A22] text-white text-[14px] font-bold hover:bg-[#1B4D2E] cursor-pointer"
+              className="mt-6 w-full h-11 rounded-md bg-[#133A22] text-white text-[14px] font-bold hover:bg-[#1B4D2E] cursor-pointer"
             >
               Continue Shopping
             </button>

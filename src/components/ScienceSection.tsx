@@ -1,6 +1,6 @@
 import React from 'react';
 import { Atom, Droplet, Target, Leaf } from 'lucide-react';
-import { SCIENCE_PILLARS, SCIENCE_STATS } from '../data/storeData';
+import { SCIENCE_PILLARS, SCIENCE_HIGHLIGHTS } from '../data/storeData';
 
 const PILLAR_ICONS = {
   atom: Atom,
@@ -31,10 +31,10 @@ export const ScienceSection: React.FC = () => {
             </h2>
 
             <p className="mt-4 text-[15px] leading-[1.7] text-[#D4E0D7] max-w-xl">
-              Our proprietary nanotechnology converts classical Ayurvedic plant
-              extracts into ultra-fine particles your body absorbs up to 5X
-              better than conventional herbal powders. Zero chemicals, smarter
-              cellular nutrition.
+              Nano-formulated for better absorption. Our BioEnhance™ aqueous
+              process refines classical Ayurvedic herbs into ultra-fine plant
+              particles designed to support daily energy, strength, and active
+              living without synthetic fillers.
             </p>
 
             <div className="mt-8 space-y-3.5">
@@ -62,28 +62,28 @@ export const ScienceSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Visual Emblem Panel + 2x2 Quantitative Grid */}
+          {/* Right Column: Visual Emblem Panel + 2x2 Compliant Highlights */}
           <div className="lg:col-span-6 space-y-4">
             <div className="p-8 sm:p-10 rounded-2xl bg-[#1A4B2D] border border-[#28633F]/80 text-center flex flex-col items-center justify-center min-h-[240px]">
               <div className="w-20 h-20 rounded-full bg-gradient-to-br from-[#D0AC54]/30 to-[#6B7540]/30 border border-[#D0AC54]/50 flex items-center justify-center shadow-inner">
                 <Leaf className="w-9 h-9 text-[#E6CB83]" />
               </div>
               <h3 className="mt-6 text-[19px] sm:text-[21px] font-bold text-white max-w-md leading-snug">
-                Converting nature&apos;s finest herbs into nano-particles for
-                maximum benefit
+                Classical Ayurvedic herbs refined with nano-formulation for
+                better absorption
               </h3>
               <p className="mt-2 text-[13px] font-medium text-[#D0AC54] tracking-wide">
-                Higher Bioavailability · Classical Purity
+                100% Plant Based · FSSAI Certified
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              {SCIENCE_STATS.map((stat) => (
+              {SCIENCE_HIGHLIGHTS.map((stat) => (
                 <div
                   key={stat.label}
                   className="p-6 rounded-xl bg-[#1A4B2D] border border-[#28633F]/80 text-center"
                 >
-                  <div className="text-[30px] sm:text-[34px] font-extrabold text-[#E6CB83] tracking-tight tabular-nums leading-none">
+                  <div className="text-[28px] sm:text-[32px] font-extrabold text-[#E6CB83] tracking-tight leading-none">
                     {stat.value}
                   </div>
                   <div className="mt-2 text-[12px] font-medium text-[#C6D5CA] tracking-wide">

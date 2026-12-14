@@ -1,10 +1,8 @@
 import React, { useState } from 'react';
-import { Heart, Star, Plus, Check, RotateCcw } from 'lucide-react';
-import {
-  ConcernId,
-  CONCERNS,
-  Product,
-} from '../data/storeData';
+import { Heart, Plus, Check, RotateCcw, MessageCircle } from 'lucide-react';
+import { ConcernId, CONCERNS, Product } from '../data/storeData';
+import { buildDirectProductWhatsAppUrl } from '../utils/whatsapp';
+import { trackContact } from '../utils/metaPixel';
 
 interface ProductCatalogProps {
   products: Product[];
@@ -15,7 +13,7 @@ interface ProductCatalogProps {
   wishlistIds: string[];
   onToggleWishlist: (productId: string) => void;
   onAddToCart: (product: Product) => void;
-  onOpenProduct: (product: Product) => void;
+  onNavigate: (path: string) => void;
 }
 
 const BADGE_STYLES: Record<NonNullable<Product['badgeVariant']>, string> = {
@@ -34,7 +32,7 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
   wishlistIds,
   onToggleWishlist,
   onAddToCart,
-  onOpenProduct,
+  onNavigate,
 }) => {
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
 
@@ -57,15 +55,15 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
         {/* Section Heading */}
         <div className="text-center max-w-2xl mx-auto">
           <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-[#B8933C]">
-            Our Products
+            Our Formulations
           </p>
           <h2 className="mt-2 text-[32px] sm:text-[38px] font-extrabold tracking-tight text-[#133A22]">
-            Best Sellers
+            Ayurvedic Best Sellers
           </h2>
           <p className="mt-3 text-[15px] leading-relaxed text-[#526356]">
-            Discover top-rated nano-formulated Ayurvedic supplements trusted by
-            50,000+ customers across India. All formulations are 100% plant
-            based and FSSAI certified.
+            Explore our 100% plant-based, nano-formulated Ayurvedic dietary
+            supplements, herbal oils, and soothing sprays. Order easily on
+            WhatsApp with Cash on Delivery across India.
           </p>
         </div>
 
@@ -137,14 +135,14 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
           </div>
         )}
 
-        {/* Product Grid matching reference 5-col wide desktop density */}
+        {/* Product Grid */}
         {products.length === 0 ? (
           <div className="mt-10 py-16 text-center rounded-xl border border-[#E5E8DD] bg-[#F6F7F2]">
             <p className="text-[16px] font-semibold text-[#133A22]">
               No Ayurvedic formulations matched your filter.
             </p>
             <p className="mt-1.5 text-[14px] text-[#526356]">
-              Try clearing your search or exploring all best sellers.
+              Try clearing your search or exploring all formulations.
             </p>
             <button
               type="button"
@@ -154,26 +152,37 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
               }}
               className="mt-5 px-5 py-2.5 rounded-md bg-[#133A22] text-white text-[13px] font-semibold hover:bg-[#1B4D2E] transition-colors cursor-pointer"
             >
-              View All Best Sellers
+              View All Formulations
             </button>
           </div>
         ) : (
-          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-5">
+          <div className="mt-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
             {products.map((product) => {
               const isWishlisted = wishlistIds.includes(product.id);
               const isAdded = recentlyAddedId === product.id;
+              const productPath = `/${product.slug}`;
+              const defaultPack = product.packOptions[0];
+              const whatsappUrl = buildDirectProductWhatsAppUrl({
+                name: product.name,
+                packLabel: defaultPack.label,
+                price: defaultPack.price,
+                slug: product.slug,
+              });
 
               return (
                 <article
                   key={product.id}
                   className="group flex flex-col bg-white rounded-xl border border-[#E5E8DD] overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md hover:border-[#CBB089]"
                 >
-                  {/* Product Media */}
+                  {/* Product Media linking to dedicated URL */}
                   <div className="relative aspect-square bg-[#F6F7F2] overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => onOpenProduct(product)}
-                      className="block w-full h-full text-left cursor-pointer focus-visible:outline-none"
+                    <a
+                      href={productPath}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(productPath);
+                      }}
+                      className="block w-full h-full focus-visible:outline-none"
                       aria-label={`View details for ${product.name}`}
                     >
                       <img
@@ -184,12 +193,12 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                           product.imageClassName ?? 'object-center'
                         }`}
                       />
-                    </button>
+                    </a>
 
-                    {/* Top-Left Corner Tag */}
+                    {/* Top-Left Corner Tag (Best Seller / Popular allowed) */}
                     {product.badge && (
                       <span
-                        className={`absolute top-2.5 left-2.5 px-2 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-wider shadow-sm pointer-events-none ${
+                        className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-sm text-[10px] font-bold uppercase tracking-wider shadow-sm pointer-events-none ${
                           BADGE_STYLES[product.badgeVariant ?? 'forest']
                         }`}
                       >
@@ -220,56 +229,46 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
 
                   {/* Card Body */}
                   <div className="p-4 flex flex-col flex-1">
-                    <div className="text-[10px] font-bold tracking-[0.12em] uppercase text-[#6B7540]">
-                      {product.brand}
+                    <div className="text-[10.5px] font-bold tracking-[0.12em] uppercase text-[#6B7540]">
+                      {product.brand} · {product.netQuantity}
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() => onOpenProduct(product)}
-                      className="mt-1 text-left text-[15px] font-bold text-[#13261A] group-hover:text-[#133A22] leading-snug line-clamp-2 cursor-pointer"
+                    <a
+                      href={productPath}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        onNavigate(productPath);
+                      }}
+                      className="mt-1.5 text-[16px] font-bold text-[#13261A] group-hover:text-[#133A22] leading-snug line-clamp-2"
                     >
                       {product.name}
-                    </button>
+                    </a>
 
-                    {/* Star Rating Row */}
-                    <div className="mt-2 flex items-center gap-1.5">
-                      <div
-                        className="flex items-center gap-0.5"
-                        aria-label={`${product.rating} out of 5 stars`}
-                      >
-                        {Array.from({ length: 5 }).map((_, i) => (
-                          <Star
-                            key={i}
-                            className="w-3.5 h-3.5 fill-[#C49B3E] text-[#C49B3E]"
-                          />
-                        ))}
+                    <p className="mt-2 text-[12.5px] leading-relaxed text-[#526356] line-clamp-2">
+                      {product.shortDescription}
+                    </p>
+
+                    {/* Price Row */}
+                    <div className="mt-4 pt-3 border-t border-[#EFF1EA] flex items-baseline justify-between gap-2 tabular-nums">
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-[20px] font-extrabold text-[#133A22] leading-none">
+                          ₹{product.price.toLocaleString('en-IN')}
+                        </span>
+                        <span className="text-[12px] line-through text-[#88948B]">
+                          ₹{product.mrp.toLocaleString('en-IN')}
+                        </span>
                       </div>
-                      <span className="text-[11px] font-medium text-[#6B766D] tabular-nums">
-                        ({product.reviewCount.toLocaleString('en-IN')})
+                      <span className="text-[11.5px] font-bold text-[#9C7A2B]">
+                        {product.discountPercent}% OFF
                       </span>
                     </div>
 
-                    {/* Bottom Price & Add to Cart Row */}
-                    <div className="mt-auto pt-4 flex items-end justify-between gap-2">
-                      <div>
-                        <div className="text-[18px] font-extrabold text-[#133A22] leading-none tabular-nums">
-                          ₹{product.price.toLocaleString('en-IN')}
-                        </div>
-                        <div className="mt-1 flex items-center gap-1.5 text-[11px] tabular-nums">
-                          <span className="line-through text-[#88948B]">
-                            ₹{product.mrp.toLocaleString('en-IN')}
-                          </span>
-                          <span className="font-bold text-[#9C7A2B]">
-                            {product.discountPercent}% OFF
-                          </span>
-                        </div>
-                      </div>
-
+                    {/* Action Buttons: Add to Cart + Green Buy on WhatsApp */}
+                    <div className="mt-auto pt-3.5 grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => handleQuickAdd(product)}
-                        className={`h-9 px-3 rounded-md text-[12px] font-semibold inline-flex items-center gap-1 transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        className={`h-10 px-3 rounded-md text-[12px] font-semibold inline-flex items-center justify-center gap-1 transition-colors whitespace-nowrap cursor-pointer ${
                           isAdded
                             ? 'bg-[#B8933C] text-white'
                             : 'bg-[#133A22] text-white hover:bg-[#1B4D2E]'
@@ -277,16 +276,29 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({
                       >
                         {isAdded ? (
                           <>
-                            <Check className="w-3.5 h-3.5" />
+                            <Check className="w-3.5 h-3.5 shrink-0" />
                             Added
                           </>
                         ) : (
                           <>
-                            <Plus className="w-3.5 h-3.5" />
+                            <Plus className="w-3.5 h-3.5 shrink-0" />
                             Add to Cart
                           </>
                         )}
                       </button>
+
+                      <a
+                        href={whatsappUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() =>
+                          trackContact(`Buy on WhatsApp: ${product.name}`)
+                        }
+                        className="h-10 px-2.5 rounded-md bg-[#16823F] hover:bg-[#126C34] text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap"
+                      >
+                        <MessageCircle className="w-3.5 h-3.5 shrink-0" />
+                        Buy on WhatsApp
+                      </a>
                     </div>
                   </div>
                 </article>

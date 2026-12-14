@@ -16,12 +16,11 @@ export interface PackOption {
 
 export interface Product {
   id: string;
+  slug: string;
   name: string;
   brand: string;
   badge?: string;
   badgeVariant?: 'gold' | 'forest' | 'terracotta' | 'olive';
-  rating: number;
-  reviewCount: number;
   price: number;
   mrp: number;
   discountPercent: number;
@@ -39,30 +38,20 @@ export interface Product {
 export interface ConcernItem {
   id: ConcernId;
   title: string;
-  productCount: number;
   subtitle: string;
   iconName: 'zap' | 'brain' | 'bone' | 'shield' | 'flower';
-}
-
-export interface ReviewItem {
-  id: string;
-  quote: string;
-  productName: string;
-  author: string;
-  initials: string;
-  city: string;
-  rating: number;
 }
 
 export interface OrderRecord {
   id: string;
   date: string;
-  status: 'Confirmed — Preparing Shipment' | 'In Transit' | 'Delivered';
+  status: 'Sent on WhatsApp — Pending Confirmation';
   paymentMethod: string;
   total: number;
   customerName: string;
   city: string;
   items: { name: string; packLabel: string; quantity: number; price: number }[];
+  whatsappUrl: string;
 }
 
 export const BRAND_LOGO_URL =
@@ -73,22 +62,21 @@ export const HERO_IMAGE_URL =
 
 export const PRODUCTS: Product[] = [
   {
-    id: 'arogyansh-boost-medicine',
-    name: 'Arogyansh Boost Medicine',
+    id: 'arogyansh-boost-capsules',
+    slug: 'arogyansh-boost-capsules',
+    name: 'Arogyansh Boost Capsules',
     brand: 'AROGYANSH AYURVEDIC',
     badge: 'Popular',
     badgeVariant: 'gold',
-    rating: 4.9,
-    reviewCount: 1247,
     price: 2499,
     mrp: 4999,
     discountPercent: 50,
     image: '/src/assets/images/arogyansh_boost_medicine_1796051234091.jpg',
     concerns: ['energy-fitness', 'men-health'],
     shortDescription:
-      'High-potency nano-formulated Ashwagandha, Himalayan Shilajit, and Safed Musli blend engineered for sustained stamina, strength, and cellular recovery.',
+      'Nano-formulated Ayurvedic blend of Ashwagandha, Himalayan Shilajit and Safed Musli to support daily energy, strength and active living.',
     keyIngredients: [
-      'KSM-66 Ashwagandha Root',
+      'Ashwagandha Root Extract',
       'Purified Himalayan Shilajit',
       'Safed Musli Extract',
       'Black Pepper Bio-Piperine',
@@ -114,20 +102,19 @@ export const PRODUCTS: Product[] = [
     ],
   },
   {
-    id: 'arogyansh-high-power-combo',
+    id: 'high-power-combo',
+    slug: 'high-power-combo',
     name: 'High Power Combo',
     brand: 'AROGYANSH AYURVEDIC',
     badge: 'Best Seller',
     badgeVariant: 'forest',
-    rating: 4.8,
-    reviewCount: 2143,
     price: 3499,
     mrp: 5499,
     discountPercent: 36,
     image: '/src/assets/images/arogyansh_power_combo_1796051234332.jpg',
     concerns: ['energy-fitness', 'men-health'],
     shortDescription:
-      'Complete dual-action Ayurvedic wellness regimen combining daily nano-vitality capsules with our fast-absorbing botanical active spray.',
+      'Ayurvedic daily wellness combo: nano-vitality capsules for everyday energy and strength, plus a fast-absorbing herbal spray for tired muscles.',
     keyIngredients: [
       'Ashwagandha & Gokshura Blend',
       'Cardamom & Clove Distillate',
@@ -135,7 +122,7 @@ export const PRODUCTS: Product[] = [
       'Pure Aqueous Tulsi Base',
     ],
     dosage:
-      'Capsules: 1 twice daily. Herbal Spray: Apply 2-3 mists topically as directed.',
+      'Capsules: 1 twice daily after meals. Herbal Spray: Spray 2-3 times on tired muscles (shoulders, back, legs) and let it absorb.',
     netQuantity: '60 Capsules + 50 ml Active Spray',
     packOptions: [
       { label: 'Single Combo', supply: '1 Month Kit', price: 3499, mrp: 5499 },
@@ -149,13 +136,12 @@ export const PRODUCTS: Product[] = [
     ],
   },
   {
-    id: 'arogyansh-insane-power-combo',
+    id: 'insane-power-combo',
+    slug: 'insane-power-combo',
     name: 'Insane Power Combo',
     brand: 'AROGYANSH AYURVEDIC',
     badge: 'Special Offer',
     badgeVariant: 'terracotta',
-    rating: 4.9,
-    reviewCount: 984,
     price: 2999,
     mrp: 4499,
     discountPercent: 33,
@@ -163,34 +149,34 @@ export const PRODUCTS: Product[] = [
     imageClassName: 'object-[46%_50%]',
     concerns: ['energy-fitness', 'men-health', 'brain-care'],
     shortDescription:
-      'Our signature flagship pairing of Arogyansh Nutraceutical Capsules and Herbal Active Spray designed for peak daily performance and focus.',
+      'Our signature combo of Arogyansh Nutraceutical Capsules and Herbal Active Spray to support daily energy, focus and fitness.',
     keyIngredients: [
       'Kashmiri Saffron Stigma',
       'Nano-Emulsified Shilajit',
       'Brahmi & Shankhpushpi',
       'Wild Ashwagandha Extract',
     ],
-    dosage: 'Take 1 capsule morning and night; pair with active botanical spray.',
+    dosage:
+      'Take 1 capsule morning and night after meals. Spray 2-3 times on tired muscles after workout or long work hours.',
     netQuantity: '60 Capsules + 100 ml Herbal Spray',
     packOptions: [
       { label: 'Complete Kit', supply: '1 Month Supply', price: 2999, mrp: 4499 },
       {
-        label: 'Transformation Kit',
+        label: '2 Months Kit',
         supply: '2 Months Supply',
         price: 5599,
         mrp: 8998,
-        savingsNote: 'Most Chosen',
+        savingsNote: 'Value Pack',
       },
     ],
   },
   {
-    id: 'arogyansh-daily-vitality',
+    id: 'daily-vitality',
+    slug: 'daily-vitality',
     name: 'Arogyansh Daily Vitality',
     brand: 'AROGYANSH AYURVEDIC',
     badge: 'New Arrival',
     badgeVariant: 'olive',
-    rating: 4.8,
-    reviewCount: 672,
     price: 1999,
     mrp: 2799,
     discountPercent: 29,
@@ -198,7 +184,7 @@ export const PRODUCTS: Product[] = [
     concerns: ['brain-care', 'women-health', 'energy-fitness'],
     isNewArrival: true,
     shortDescription:
-      'Gentle everyday adaptogenic formulation with Amla, Brahmi, Shatavari, and sacred lotus extract to support immunity, mental clarity, and hormonal balance.',
+      'Gentle everyday adaptogenic formulation with Amla, Brahmi, Shatavari, and sacred lotus extract to support everyday wellness, immunity and mental clarity.',
     keyIngredients: [
       'Organic Amla Vitamin-C',
       'Brahmi Cognitive Leaf',
@@ -219,22 +205,21 @@ export const PRODUCTS: Product[] = [
     ],
   },
   {
-    id: 'arogyansh-vitality-stamina-combo',
+    id: 'vitality-stamina-combo',
+    slug: 'vitality-stamina-combo',
     name: 'Vitality & Stamina Combo',
     brand: 'AROGYANSH AYURVEDIC',
     badge: 'Popular',
     badgeVariant: 'gold',
-    rating: 4.9,
-    reviewCount: 1432,
     price: 3499,
     mrp: 4999,
     discountPercent: 30,
     image: '/src/assets/images/arogyansh_vitality_combo_1796051236166.jpg',
     concerns: ['energy-fitness', 'men-health', 'women-health'],
     shortDescription:
-      'Twin-pack nano-bioavailable Shilajit, Kashmiri Saffron, and Ashwagandha capsules curated for couples and long-term endurance support.',
+      'Twin-pack of nano-formulated Shilajit, Kashmiri Saffron and Ashwagandha capsules to support daily stamina, strength and fitness.',
     keyIngredients: [
-      'Gold-Grade Shilajit Extract',
+      'Purified Shilajit Extract',
       'Mongra Saffron Threads',
       'Nagori Ashwagandha',
       'Gokshura Fruit Concentrate',
@@ -244,7 +229,7 @@ export const PRODUCTS: Product[] = [
     packOptions: [
       { label: 'Twin Pack', supply: '120 Capsules', price: 3499, mrp: 4999 },
       {
-        label: 'Family Quad Pack',
+        label: 'Quad Pack',
         supply: '240 Capsules',
         price: 6499,
         mrp: 9998,
@@ -253,13 +238,12 @@ export const PRODUCTS: Product[] = [
     ],
   },
   {
-    id: 'arogyansh-herbal-oil',
+    id: 'high-power-herbal-oil',
+    slug: 'high-power-herbal-oil',
     name: 'High Power Herbal Oil',
     brand: 'AROGYANSH AYURVEDIC',
     badge: 'Hot Seller',
     badgeVariant: 'forest',
-    rating: 4.8,
-    reviewCount: 3120,
     price: 999,
     mrp: 1499,
     discountPercent: 33,
@@ -288,13 +272,12 @@ export const PRODUCTS: Product[] = [
     ],
   },
   {
-    id: 'arogyansh-fast-relief-spray',
+    id: 'fast-relief-active-spray',
+    slug: 'fast-relief-active-spray',
     name: 'Fast Relief Active Spray',
     brand: 'AROGYANSH AYURVEDIC',
     badge: 'Instant Action',
     badgeVariant: 'terracotta',
-    rating: 4.7,
-    reviewCount: 845,
     price: 1499,
     mrp: 1999,
     discountPercent: 25,
@@ -326,196 +309,112 @@ export const PRODUCTS: Product[] = [
   },
 ];
 
+export function getProductBySlug(slug: string): Product | undefined {
+  return PRODUCTS.find((p) => p.slug === slug);
+}
+
 export const CONCERNS: ConcernItem[] = [
   {
     id: 'energy-fitness',
     title: 'Energy & Fitness',
-    productCount: 8,
-    subtitle: 'Natural stamina & recovery',
+    subtitle: 'Daily stamina & active living',
     iconName: 'zap',
   },
   {
     id: 'brain-care',
     title: 'Brain Care',
-    productCount: 5,
-    subtitle: 'Focus, calm & memory',
+    subtitle: 'Focus, calm & mental clarity',
     iconName: 'brain',
   },
   {
     id: 'bone-joint',
     title: 'Bone & Joint',
-    productCount: 6,
     subtitle: 'Mobility & soothing relief',
     iconName: 'bone',
   },
   {
     id: 'men-health',
     title: 'Men Health',
-    productCount: 7,
-    subtitle: 'Vitality & strength',
+    subtitle: 'Daily strength & wellness',
     iconName: 'shield',
   },
   {
     id: 'women-health',
     title: 'Women Health',
-    productCount: 9,
-    subtitle: 'Balance & daily radiance',
+    subtitle: 'Everyday vitality & wellness',
     iconName: 'flower',
   },
 ];
 
 export const SCIENCE_PILLARS = [
   {
-    title: 'Nano-Particle Conversion',
+    title: 'Nano-Particle Formulation',
     description:
-      'Ayurvedic botanical extracts refined into 50–200nm micro-particles for superior cellular uptake.',
+      'Classical Ayurvedic plant extracts refined into ultra-fine particles designed for smooth, efficient absorption.',
     icon: 'atom' as const,
   },
   {
     title: 'Aqueous Extraction',
     description:
-      'Pure water-based extraction preserves delicate bioactive alkaloids without harsh chemical solvents.',
+      'Pure water-based extraction preserves delicate natural botanicals without harsh chemical solvents.',
     icon: 'droplet' as const,
   },
   {
-    title: 'Targeted Delivery',
+    title: 'Classical Herb Synergy',
     description:
-      'Bio-enhanced particles cross cellular barriers efficiently for faster, sustained everyday results.',
+      'Time-honored herbs like Ashwagandha, Shilajit, Safed Musli, Amla, and Brahmi blended in balanced daily proportions.',
     icon: 'target' as const,
   },
   {
-    title: 'Zero Synthetic Carriers',
+    title: 'Zero Synthetic Fillers',
     description:
-      'No artificial binders, heavy metals, or chemical fillers — just pure classical plant intelligence, perfected.',
+      'No artificial binders or unnecessary chemical additives — pure plant-based nutrition crafted for everyday wellness.',
     icon: 'leaf' as const,
   },
 ];
 
-export const SCIENCE_STATS = [
-  { value: '5X', label: 'Better Absorption' },
-  { value: '50K+', label: 'Happy Customers' },
+export const SCIENCE_HIGHLIGHTS = [
   { value: '100%', label: 'Plant Based' },
-  { value: '4.8★', label: 'Avg Rating' },
+  { value: 'Nano', label: 'Formulated Extracts' },
+  { value: 'FSSAI', label: 'Certified Quality' },
+  { value: 'COD', label: 'Cash on Delivery' },
 ];
 
 export const WHY_AROGYANSH = [
   {
-    title: 'BioEnhance Nano Technology',
+    title: 'Nano-Formulated Absorption',
     description:
-      'Our proprietary nano-particle extraction boosts herbal bioavailability up to 5X compared to conventional raw powders.',
+      'Our BioEnhance™ nano-formulation refines classical Ayurvedic botanicals for smoother, better daily absorption.',
     icon: 'microscope' as const,
   },
   {
-    title: 'Zero Artificial Additives',
+    title: '100% Plant-Based Botanicals',
     description:
-      'Every herb is ethically harvested from nature. Zero synthetic preservatives, artificial colors, or chemical fillers.',
+      'Crafted from traditional Ayurvedic herbs with zero artificial colors, synthetic preservatives, or harsh chemical fillers.',
     icon: 'sprout' as const,
   },
   {
-    title: 'GMP & FSSAI Certified',
+    title: 'FSSAI Certified',
     description:
-      'Formulated in WHO-GMP & AYUSH compliant facilities following strict safety standards approved by FSSAI.',
+      'Formulated and packaged in compliance with FSSAI food safety standards for reliable everyday dietary supplementation.',
     icon: 'badge-check' as const,
   },
   {
-    title: 'Aqueous Extraction',
+    title: 'Aqueous Extraction Process',
     description:
-      'Gentle water-based extraction retains full-spectrum phytonutrients without petroleum or alcohol residues.',
+      'Gentle water-based herbal extraction helps retain full-spectrum plant phytonutrients without petroleum solvents.',
     icon: 'droplets' as const,
   },
   {
-    title: 'Clean Label Promise',
+    title: 'Clean Label Transparency',
     description:
-      'Every botanical extract and milligram is disclosed clearly on the bottle. Complete honesty in every capsule.',
+      'Every key botanical ingredient and suggested usage instruction is clearly stated so you know what goes into your daily routine.',
     icon: 'file-check' as const,
   },
   {
-    title: 'Third Party Tested',
+    title: 'Easy WhatsApp & COD Ordering',
     description:
-      'Every production batch is verified by NABL-accredited laboratories for purity, heavy-metal safety, and potency.',
-    icon: 'flask' as const,
-  },
-];
-
-export const CUSTOMER_REVIEWS: ReviewItem[] = [
-  {
-    id: 'rev-1',
-    quote:
-      'Been taking Arogyansh Boost Medicine for 3 months and the difference in my daily stamina is remarkable. Clean Ayurvedic ingredients and zero heaviness.',
-    productName: 'Arogyansh Boost Medicine',
-    author: 'Rohit Sharma',
-    initials: 'RS',
-    city: 'Delhi',
-    rating: 5,
-  },
-  {
-    id: 'rev-2',
-    quote:
-      'Excellent product! My afternoon fatigue dropped significantly within three weeks. Love that it is 100% plant based, FSSAI certified, and completely transparent.',
-    productName: 'Arogyansh Daily Vitality',
-    author: 'Priya M.',
-    initials: 'PM',
-    city: 'Mumbai',
-    rating: 5,
-  },
-  {
-    id: 'rev-3',
-    quote:
-      'Premium packaging and genuine results. I feel noticeably more energetic during morning workouts and recover faster. The nano formulation truly absorbs better.',
-    productName: 'High Power Combo',
-    author: 'Arjun K.',
-    initials: 'AK',
-    city: 'Bengaluru',
-    rating: 5,
-  },
-  {
-    id: 'rev-4',
-    quote:
-      'Ordered the High Power Herbal Oil for my mother’s knee stiffness and she loves the warm Dashamula aroma. Fast delivery and authentic Ayurvedic quality.',
-    productName: 'High Power Herbal Oil',
-    author: 'Anita R.',
-    initials: 'AR',
-    city: 'Chennai',
-    rating: 5,
-  },
-  {
-    id: 'rev-5',
-    quote:
-      'Finally an Ayurvedic brand that backs classical herbs with modern lab testing. The Vitality & Stamina Combo helped restore my sleep and overall energy.',
-    productName: 'Vitality & Stamina Combo',
-    author: 'Vikram S.',
-    initials: 'VS',
-    city: 'Hyderabad',
-    rating: 5,
-  },
-  {
-    id: 'rev-6',
-    quote:
-      'The Fast Relief Active Spray absorbs in seconds without leaving stains on clothes. Natural, effective, and fairly priced — Arogyansh is now our family staple.',
-    productName: 'Fast Relief Active Spray',
-    author: 'Meena T.',
-    initials: 'MT',
-    city: 'Pune',
-    rating: 5,
-  },
-];
-
-export const INITIAL_ORDERS: OrderRecord[] = [
-  {
-    id: 'ARG-2026-8412',
-    date: 'Nov 24, 2026',
-    status: 'Delivered',
-    paymentMethod: 'UPI (Paid)',
-    total: 3499,
-    customerName: 'Aarav Patel',
-    city: 'Ahmedabad',
-    items: [
-      {
-        name: 'High Power Combo',
-        packLabel: 'Single Combo',
-        quantity: 1,
-        price: 3499,
-      },
-    ],
+      'Place orders directly on WhatsApp with Cash on Delivery available across India and responsive support on +91 83688 68993.',
+    icon: 'message' as const,
   },
 ];

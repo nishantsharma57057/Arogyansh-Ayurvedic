@@ -6,10 +6,17 @@ import {
   ShoppingBag,
   Menu,
   X,
-  ArrowRight,
+  Phone,
   Leaf,
+  MessageCircle,
 } from 'lucide-react';
 import { BRAND_LOGO_URL } from '../data/storeData';
+import {
+  buildWhatsAppUrl,
+  DISPLAY_PHONE,
+  TEL_HREF,
+} from '../utils/whatsapp';
+import { trackContact } from '../utils/metaPixel';
 
 interface NavbarProps {
   searchQuery: string;
@@ -20,6 +27,7 @@ interface NavbarProps {
   onOpenWishlist: () => void;
   onOpenAccount: () => void;
   onNavigateSection: (sectionId: string) => void;
+  onNavigate: (path: string) => void;
   onResetFilters: () => void;
 }
 
@@ -32,6 +40,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenWishlist,
   onOpenAccount,
   onNavigateSection,
+  onNavigate,
   onResetFilters,
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -41,42 +50,62 @@ export const Navbar: React.FC<NavbarProps> = ({
     onNavigateSection('products');
   };
 
-  const navLinks = [
-    { label: 'Formulations', target: 'products', resetFilter: true },
-    { label: 'Dosha Finder', target: 'wellness-finder' },
-    { label: 'Our Science', target: 'science' },
-    { label: 'Health Goals', target: 'concerns' },
-    { label: 'Reviews', target: 'reviews' },
+  const navLinks: {
+    label: string;
+    section?: string;
+    path?: string;
+    resetFilter?: boolean;
+  }[] = [
+    { label: 'Formulations', section: 'products', resetFilter: true },
+    { label: 'Health Goals', section: 'concerns' },
+    { label: 'Our Science', section: 'science' },
+    { label: 'Why Arogyansh', section: 'why-arogyansh' },
+    { label: 'Contact', path: '/contact' },
   ];
+
+  const handleNavClick = (link: (typeof navLinks)[number]) => {
+    if (link.path) {
+      onNavigate(link.path);
+    } else if (link.section) {
+      if (link.resetFilter) onResetFilters();
+      onNavigateSection(link.section);
+    }
+  };
 
   return (
     <div className="sticky top-0 z-40 w-full">
-      {/* Slim Refined Top Bar */}
+      {/* Top Bar with Click-to-Call Phone & WhatsApp Info */}
       <div className="hidden sm:block bg-[#0F2F1B] text-[#F5EFE1] border-b border-[#B8933C]/25">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between text-[12px] font-medium tracking-wide">
-          <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5 whitespace-nowrap">
-              <Leaf className="w-3.5 h-3.5 text-[#D0AC54] shrink-0" />
-              Classical Ayurveda · Modern Nano-Bioavailability
-            </span>
-            <span className="hidden lg:inline text-[#D0AC54]/35" aria-hidden="true">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-9 flex items-center justify-between gap-4 text-[12px] font-medium tracking-wide">
+          <div className="flex items-center gap-4 min-w-0">
+            <a
+              href={TEL_HREF}
+              onClick={() => trackContact('Header Call / WhatsApp Link')}
+              className="inline-flex items-center gap-1.5 text-[#E6CB83] hover:text-white transition-colors whitespace-nowrap font-semibold tabular-nums"
+            >
+              <Phone className="w-3.5 h-3.5 shrink-0" />
+              Call / WhatsApp: {DISPLAY_PHONE}
+            </a>
+            <span
+              className="hidden lg:inline text-[#D0AC54]/35"
+              aria-hidden="true"
+            >
               ·
             </span>
-            <span className="hidden lg:inline text-[#D7E2DA] whitespace-nowrap">
-              Use code <strong className="text-[#E6CB83] font-semibold">AROGYA10</strong> for 10% off your first order
+            <span className="hidden lg:inline-flex items-center gap-1.5 text-[#D7E2DA] whitespace-nowrap">
+              <Leaf className="w-3.5 h-3.5 text-[#D0AC54] shrink-0" />
+              100% Plant Based · Cash on Delivery Available
             </span>
           </div>
 
-          <div className="flex items-center gap-4">
-            <button
-              type="button"
-              onClick={() => onNavigateSection('products')}
-              className="inline-flex items-center gap-1 text-[#E6CB83] hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+          <div className="flex items-center gap-4 shrink-0">
+            <span className="hidden md:inline text-[#D7E2DA] whitespace-nowrap">
+              Free Shipping Above ₹999
+            </span>
+            <span
+              className="hidden md:inline text-[#D0AC54]/35"
+              aria-hidden="true"
             >
-              Free Shipping ₹999+
-              <ArrowRight className="w-3 h-3" />
-            </button>
-            <span className="text-[#D0AC54]/35" aria-hidden="true">
               |
             </span>
             <button
@@ -90,15 +119,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Main White Luxury Header */}
+      {/* Main White Header */}
       <header className="bg-white/95 backdrop-blur-md border-b border-[#E7E5DB]">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[76px] flex items-center justify-between gap-4 lg:gap-8">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-[72px] flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Brand Logo */}
           <a
-            href="#top"
+            href="/"
             onClick={(e) => {
               e.preventDefault();
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              onNavigate('/');
             }}
             className="flex items-center gap-3 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#133A22] rounded-md"
             aria-label="Arogyansh Ayurvedic Home"
@@ -111,24 +140,35 @@ export const Navbar: React.FC<NavbarProps> = ({
             />
           </a>
 
-          {/* Zone 2: Clean Single-Line Editorial Links */}
+          {/* Zone 2: Clean Single-Line Navigation Links */}
           <nav
             aria-label="Main navigation"
             className="hidden xl:flex items-center gap-7"
           >
-            {navLinks.map((link) => (
-              <button
-                key={link.target}
-                type="button"
-                onClick={() => {
-                  if (link.resetFilter) onResetFilters();
-                  onNavigateSection(link.target);
-                }}
-                className="text-[13.5px] font-semibold tracking-[0.01em] text-[#283B2E] hover:text-[#133A22] relative py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#B8933C] hover:after:w-full after:transition-all"
-              >
-                {link.label}
-              </button>
-            ))}
+            {navLinks.map((link) =>
+              link.path ? (
+                <a
+                  key={link.label}
+                  href={link.path}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(link);
+                  }}
+                  className="text-[13.5px] font-semibold tracking-[0.01em] text-[#283B2E] hover:text-[#133A22] relative py-1 whitespace-nowrap shrink-0 transition-colors after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#B8933C] hover:after:w-full after:transition-all"
+                >
+                  {link.label}
+                </a>
+              ) : (
+                <button
+                  key={link.label}
+                  type="button"
+                  onClick={() => handleNavClick(link)}
+                  className="text-[13.5px] font-semibold tracking-[0.01em] text-[#283B2E] hover:text-[#133A22] relative py-1 whitespace-nowrap shrink-0 transition-colors cursor-pointer after:content-[''] after:absolute after:left-0 after:bottom-0 after:h-[1.5px] after:w-0 after:bg-[#B8933C] hover:after:w-full after:transition-all"
+                >
+                  {link.label}
+                </button>
+              )
+            )}
           </nav>
 
           {/* Zone 3: Search & Storefront Utilities */}
@@ -161,7 +201,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               type="button"
               onClick={onOpenAccount}
-              aria-label="Account and track orders"
+              aria-label="Track orders"
               className="w-10 h-10 rounded-lg flex items-center justify-center text-[#133A22] hover:bg-[#F7F6F0] transition-colors cursor-pointer"
             >
               <User className="w-[18px] h-[18px]" />
@@ -224,11 +264,10 @@ export const Navbar: React.FC<NavbarProps> = ({
             <div className="flex flex-col space-y-1">
               {navLinks.map((link) => (
                 <button
-                  key={link.target}
+                  key={link.label}
                   type="button"
                   onClick={() => {
-                    if (link.resetFilter) onResetFilters();
-                    onNavigateSection(link.target);
+                    handleNavClick(link);
                     setMobileMenuOpen(false);
                   }}
                   className="text-left px-3 py-2.5 rounded-lg text-[15px] font-medium text-[#13261A] hover:bg-[#F7F6F0] transition-colors cursor-pointer"
@@ -246,6 +285,28 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 Track Orders
               </button>
+            </div>
+            <div className="pt-3 border-t border-[#E7E5DB] flex flex-wrap gap-2">
+              <a
+                href={TEL_HREF}
+                onClick={() => trackContact('Mobile Menu Call')}
+                className="flex-1 h-10 px-3 rounded-lg bg-[#F6F7F2] border border-[#E5E3D8] text-[#133A22] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5"
+              >
+                <Phone className="w-4 h-4" />
+                {DISPLAY_PHONE}
+              </a>
+              <a
+                href={buildWhatsAppUrl(
+                  'Namaste Arogyansh Ayurvedic! I need help with an order.'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => trackContact('Mobile Menu WhatsApp')}
+                className="flex-1 h-10 px-3 rounded-lg bg-[#16823F] text-white text-[13px] font-semibold inline-flex items-center justify-center gap-1.5"
+              >
+                <MessageCircle className="w-4 h-4" />
+                WhatsApp
+              </a>
             </div>
           </div>
         )}

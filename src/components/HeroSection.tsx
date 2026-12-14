@@ -4,8 +4,8 @@ import {
   Leaf,
   Truck,
   Sparkles,
-  Star,
   CheckCircle2,
+  Banknote,
 } from 'lucide-react';
 import { HERO_IMAGE_URL } from '../data/storeData';
 
@@ -15,21 +15,21 @@ interface HeroSectionProps {
 }
 
 const TRUST_GUARANTEES = [
-  { label: 'FSSAI & GMP Certified', icon: ShieldCheck },
-  { label: 'Zero Artificial Additives', icon: Leaf },
+  { label: '100% Plant Based', icon: Leaf },
+  { label: 'FSSAI Certified', icon: ShieldCheck },
+  { label: 'Cash on Delivery', icon: Banknote },
   { label: 'Free Shipping Above ₹999', icon: Truck },
-  { label: 'BioEnhance Nano Technology', icon: Sparkles },
 ];
 
 const MARQUEE_ITEMS = [
-  '4.8 Rating',
-  '50,000+ Happy Customers',
   '100% Plant Based',
   'FSSAI Certified',
-  'Nano Formulated',
+  'Nano-Formulated for Better Absorption',
   'Zero Artificial Additives',
-  'WHO-GMP Certified',
-  'AYUSH Heritage Formulas',
+  'Cash on Delivery Available',
+  'Order Easily on WhatsApp',
+  'Classical Ayurvedic Herbs',
+  'Free Shipping Above ₹999',
 ];
 
 export const HeroSection: React.FC<HeroSectionProps> = ({
@@ -41,11 +41,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       {/* Main Split Hero */}
       <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
-          {/* Left Column: Editorial Headline + CTAs + KPIs */}
+          {/* Left Column: Editorial Headline + CTAs + Compliant Trust Pillars */}
           <div className="lg:col-span-6 flex flex-col justify-center">
             <div className="mb-5">
               <span className="inline-block bg-[#133A22] text-[#E9D18C] text-[11px] font-semibold tracking-[0.14em] uppercase px-3.5 py-1.5 rounded-sm">
-                Plant Based &amp; Nano Formulated
+                100% Plant Based &amp; Nano Formulated
               </span>
             </div>
 
@@ -57,13 +57,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </h1>
 
             <p className="mt-6 text-[16px] sm:text-[17px] leading-[1.68] text-[#3B4B3F] max-w-[540px]">
-              India&apos;s pioneering Nano-formulated Ayurvedic nutraceutical
-              house. Experience up to{' '}
+              Roz ki energy ke liye Ayurveda.{' '}
               <strong className="font-semibold text-[#133A22]">
-                5X better absorption
+                Nano-formulated for better absorption
               </strong>{' '}
-              with our BioEnhance™ aqueous extraction — pure classical herbs,
-              smarter modern science.
+              using classical herbs like Ashwagandha, Shilajit, Safed Musli, and
+              Brahmi to support daily energy, strength, and active living.
             </p>
 
             {/* Primary & Secondary CTAs */}
@@ -84,31 +83,30 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </button>
             </div>
 
-            {/* 3 Hero Metric Callouts */}
-            <div className="mt-10 pt-7 border-t border-[#E2E5DA] grid grid-cols-3 gap-6 max-w-[440px]">
+            {/* 3 Compliant Hero Highlights (Replacing unverified 50K+/5X/4.8 claims) */}
+            <div className="mt-10 pt-7 border-t border-[#E2E5DA] grid grid-cols-3 gap-5 max-w-[490px]">
               <div>
-                <div className="text-[26px] sm:text-[30px] font-extrabold text-[#133A22] tracking-tight tabular-nums leading-none">
-                  50K+
+                <div className="text-[19px] sm:text-[22px] font-extrabold text-[#133A22] tracking-tight leading-tight">
+                  100% Plant Based
                 </div>
-                <div className="mt-1.5 text-[12px] font-medium text-[#5A6A5E]">
-                  Happy Customers
+                <div className="mt-1 text-[12px] font-medium text-[#5A6A5E]">
+                  Classical Ayurvedic Herbs
                 </div>
               </div>
               <div>
-                <div className="text-[26px] sm:text-[30px] font-extrabold text-[#B8933C] tracking-tight tabular-nums leading-none">
-                  5X
+                <div className="text-[19px] sm:text-[22px] font-extrabold text-[#B8933C] tracking-tight leading-tight">
+                  FSSAI Certified
                 </div>
-                <div className="mt-1.5 text-[12px] font-medium text-[#5A6A5E]">
-                  Higher Bioavailability
+                <div className="mt-1 text-[12px] font-medium text-[#5A6A5E]">
+                  Clean Label Supplements
                 </div>
               </div>
               <div>
-                <div className="text-[26px] sm:text-[30px] font-extrabold text-[#133A22] tracking-tight tabular-nums leading-none inline-flex items-center gap-1">
-                  4.8
-                  <Star className="w-5 h-5 fill-[#B8933C] text-[#B8933C]" />
+                <div className="text-[19px] sm:text-[22px] font-extrabold text-[#133A22] tracking-tight leading-tight">
+                  Cash on Delivery
                 </div>
-                <div className="mt-1.5 text-[12px] font-medium text-[#5A6A5E]">
-                  Avg Rating
+                <div className="mt-1 text-[12px] font-medium text-[#5A6A5E]">
+                  Order on WhatsApp
                 </div>
               </div>
             </div>
@@ -123,22 +121,21 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 referrerPolicy="no-referrer"
                 className="w-full h-full object-cover"
               />
-              {/* Subtle vignette scrim for corner trust labels */}
               <div className="absolute inset-0 bg-gradient-to-tr from-[#0B2214]/35 via-transparent to-[#0B2214]/20 pointer-events-none" />
 
               {/* Top-Right Certification Callout */}
               <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm px-3.5 py-2 rounded-md shadow-md border border-[#E6E8DF] flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-[#133A22] shrink-0" />
                 <span className="text-[12px] font-semibold text-[#133A22] whitespace-nowrap">
-                  FSSAI &amp; GMP Certified
+                  FSSAI Certified
                 </span>
               </div>
 
-              {/* Bottom-Left Shipping Callout */}
+              {/* Bottom-Left Cash on Delivery Callout */}
               <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-sm px-3.5 py-2 rounded-md shadow-md border border-[#E6E8DF] flex items-center gap-2">
                 <Truck className="w-4 h-4 text-[#B8933C] shrink-0" />
                 <span className="text-[12px] font-semibold text-[#133A22] whitespace-nowrap">
-                  Free Shipping ₹999+
+                  Cash on Delivery · Free Shipping ₹999+
                 </span>
               </div>
             </div>
@@ -174,7 +171,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               key={`${item}-${idx}`}
               className="flex items-center gap-2 mx-6 text-[12px] font-semibold text-[#133A22] whitespace-nowrap"
             >
-              <Star className="w-3.5 h-3.5 fill-[#B8933C] text-[#B8933C] shrink-0" />
+              <Sparkles className="w-3.5 h-3.5 text-[#B8933C] shrink-0" />
               <span>{item}</span>
             </div>
           ))}

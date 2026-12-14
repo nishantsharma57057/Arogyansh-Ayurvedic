@@ -10,11 +10,12 @@ import {
   BadgeCheck,
   Droplets,
   FileCheck,
-  FlaskConical,
+  MessageCircle,
 } from 'lucide-react';
 import {
   CONCERNS,
   ConcernId,
+  PRODUCTS,
   WHY_AROGYANSH,
 } from '../data/storeData';
 
@@ -37,7 +38,7 @@ const PROMISE_ICONS = {
   'badge-check': BadgeCheck,
   droplets: Droplets,
   'file-check': FileCheck,
-  flask: FlaskConical,
+  message: MessageCircle,
 };
 
 export const ConcernsAndPromise: React.FC<ConcernsAndPromiseProps> = ({
@@ -57,12 +58,11 @@ export const ConcernsAndPromise: React.FC<ConcernsAndPromiseProps> = ({
               Health Goals
             </p>
             <h2 className="mt-2 text-[32px] sm:text-[38px] font-extrabold tracking-tight text-[#13261A]">
-              Shop by{' '}
-              <span className="text-[#133A22]">Concern</span>
+              Shop by <span className="text-[#133A22]">Concern</span>
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[#526356]">
-              Select your specific health goal to discover targeted
-              nano-formulated Ayurvedic solutions crafted for daily balance.
+              Select your daily wellness goal to discover targeted
+              nano-formulated Ayurvedic supplements and herbal blends.
             </p>
           </div>
 
@@ -70,6 +70,9 @@ export const ConcernsAndPromise: React.FC<ConcernsAndPromiseProps> = ({
             {CONCERNS.map((concern) => {
               const Icon = CONCERN_ICONS[concern.iconName];
               const isSelected = selectedConcern === concern.id;
+              const actualCount = PRODUCTS.filter((p) =>
+                p.concerns.includes(concern.id)
+              ).length;
 
               return (
                 <button
@@ -110,7 +113,7 @@ export const ConcernsAndPromise: React.FC<ConcernsAndPromiseProps> = ({
                       isSelected ? 'text-[#E6CB83]' : 'text-[#6B7540]'
                     }`}
                   >
-                    {concern.productCount} Formulations
+                    {actualCount} Formulation{actualCount === 1 ? '' : 's'}
                   </div>
                 </button>
               );
@@ -130,12 +133,11 @@ export const ConcernsAndPromise: React.FC<ConcernsAndPromiseProps> = ({
               Our Promise
             </p>
             <h2 className="mt-2 text-[32px] sm:text-[38px] font-extrabold tracking-tight text-[#13261A]">
-              Why{' '}
-              <span className="text-[#133A22]">Arogyansh</span>
+              Why <span className="text-[#133A22]">Arogyansh</span>
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[#526356]">
-              We believe you deserve Ayurvedic supplements that are authentic,
-              potent, and completely transparent. Here is our promise to you.
+              We believe in transparent, plant-based Ayurvedic nutrition built
+              around clean labels, FSSAI compliance, and accessible support.
             </p>
           </div>
 
