@@ -58,7 +58,7 @@ export const BRAND_LOGO_URL =
   '/assets/aistudio/Arogyansh_Ayurvedic_Logo1_main_e3e8cee9.png';
 
 export const HERO_IMAGE_URL =
-  '/src/assets/images/arogyansh_hero_showcase_1796051232920.jpg';
+  '/assets/aistudio/Gemini_Generated_Image_wu4ltwu4ltwu4ltw_cf9a2282.png';
 
 export const PRODUCTS: Product[] = [
   {
@@ -71,7 +71,9 @@ export const PRODUCTS: Product[] = [
     price: 2499,
     mrp: 4999,
     discountPercent: 50,
-    image: '/src/assets/images/arogyansh_boost_medicine_1796051234091.jpg',
+    image:
+      '/assets/aistudio/Gemini_Generated_Image_3ep9ig3ep9ig3ep9_31de1422.png',
+    imageClassName: 'object-center',
     concerns: ['energy-fitness', 'men-health'],
     shortDescription:
       'Nano-formulated Ayurvedic blend of Ashwagandha, Himalayan Shilajit and Safed Musli to support daily energy, strength and active living.',
@@ -111,7 +113,9 @@ export const PRODUCTS: Product[] = [
     price: 3499,
     mrp: 5499,
     discountPercent: 36,
-    image: '/src/assets/images/arogyansh_power_combo_1796051234332.jpg',
+    image:
+      '/assets/aistudio/Gemini_Generated_Image_xupyw3xupyw3xupy_459ee6cd.png',
+    imageClassName: 'object-[50%_58%]',
     concerns: ['energy-fitness', 'men-health'],
     shortDescription:
       'Ayurvedic daily wellness combo: nano-vitality capsules for everyday energy and strength, plus a fast-absorbing herbal spray for tired muscles.',
@@ -123,7 +127,7 @@ export const PRODUCTS: Product[] = [
     ],
     dosage:
       'Capsules: 1 twice daily after meals. Herbal Spray: Spray 2-3 times on tired muscles (shoulders, back, legs) and let it absorb.',
-    netQuantity: '60 Capsules + 50 ml Active Spray',
+    netQuantity: '60 Capsules + 15 ml Power Spray',
     packOptions: [
       { label: 'Single Combo', supply: '1 Month Kit', price: 3499, mrp: 5499 },
       {
@@ -145,8 +149,9 @@ export const PRODUCTS: Product[] = [
     price: 2999,
     mrp: 4499,
     discountPercent: 33,
-    image: '/src/assets/images/arogyansh_hero_showcase_1796051232920.jpg',
-    imageClassName: 'object-[46%_50%]',
+    image:
+      '/assets/aistudio/Gemini_Generated_Image_dpawk1dpawk1dpaw_ef3f9231.png',
+    imageClassName: 'object-[50%_52%]',
     concerns: ['energy-fitness', 'men-health', 'brain-care'],
     shortDescription:
       'Our signature combo of Arogyansh Nutraceutical Capsules and Herbal Active Spray to support daily energy, focus and fitness.',
@@ -158,7 +163,7 @@ export const PRODUCTS: Product[] = [
     ],
     dosage:
       'Take 1 capsule morning and night after meals. Spray 2-3 times on tired muscles after workout or long work hours.',
-    netQuantity: '60 Capsules + 100 ml Herbal Spray',
+    netQuantity: '60 Capsules + 15 ml Herbal Oil',
     packOptions: [
       { label: 'Complete Kit', supply: '1 Month Supply', price: 2999, mrp: 4499 },
       {
@@ -180,7 +185,9 @@ export const PRODUCTS: Product[] = [
     price: 1999,
     mrp: 2799,
     discountPercent: 29,
-    image: '/src/assets/images/arogyansh_daily_vitality_1796051237566.jpg',
+    image:
+      '/assets/aistudio/Gemini_Generated_Image_maf0ybmaf0ybmaf0_e88c3cca.png',
+    imageClassName: 'object-center',
     concerns: ['brain-care', 'women-health', 'energy-fitness'],
     isNewArrival: true,
     shortDescription:
@@ -214,7 +221,9 @@ export const PRODUCTS: Product[] = [
     price: 3499,
     mrp: 4999,
     discountPercent: 30,
-    image: '/src/assets/images/arogyansh_vitality_combo_1796051236166.jpg',
+    image:
+      '/assets/aistudio/Gemini_Generated_Image_wjnekrwjnekrwjne_bee83fb5.png',
+    imageClassName: 'object-center',
     concerns: ['energy-fitness', 'men-health', 'women-health'],
     shortDescription:
       'Twin-pack of nano-formulated Shilajit, Kashmiri Saffron and Ashwagandha capsules to support daily stamina, strength and fitness.',
@@ -247,7 +256,9 @@ export const PRODUCTS: Product[] = [
     price: 999,
     mrp: 1499,
     discountPercent: 33,
-    image: '/src/assets/images/arogyansh_herbal_oil_1796051239039.jpg',
+    image:
+      '/assets/aistudio/Gemini_Generated_Image_twugo7twugo7twug_c577532b.png',
+    imageClassName: 'object-[50%_58%]',
     concerns: ['bone-joint', 'men-health', 'women-health'],
     shortDescription:
       'Slow-infused classical Dashamula & 24-herb Ayurvedic restorative oil that penetrates deeply to soothe stiff joints, muscle fatigue, and tension.',
@@ -259,11 +270,11 @@ export const PRODUCTS: Product[] = [
     ],
     dosage:
       'Warm 5-8 drops in palms and massage gently onto targeted joints or muscles.',
-    netQuantity: '200 ml Amber Glass Bottle',
+    netQuantity: '15 ml Herbal Oil Bottle',
     packOptions: [
-      { label: '1 Bottle (200 ml)', supply: '1 Month', price: 999, mrp: 1499 },
+      { label: '1 Bottle (15 ml)', supply: '1 Month', price: 999, mrp: 1499 },
       {
-        label: 'Pack of 2 (400 ml)',
+        label: 'Pack of 2 (30 ml)',
         supply: '2 Months',
         price: 1799,
         mrp: 2998,
@@ -281,8 +292,9 @@ export const PRODUCTS: Product[] = [
     price: 1499,
     mrp: 1999,
     discountPercent: 25,
-    image: '/src/assets/images/arogyansh_hero_showcase_1796051232920.jpg',
-    imageClassName: 'object-[70%_48%] scale-125',
+    image:
+      '/assets/aistudio/Gemini_Generated_Image_tbst2etbst2etbst_75a96d39.png',
+    imageClassName: 'object-[50%_54%]',
     concerns: ['bone-joint', 'energy-fitness'],
     isNewArrival: true,
     shortDescription:
@@ -295,12 +307,12 @@ export const PRODUCTS: Product[] = [
     ],
     dosage:
       'Spray 2-3 times from 10 cm distance onto affected area; absorbs in seconds without massage.',
-    netQuantity: '100 ml Fine-Mist Glass Bottle',
+    netQuantity: '15 ml Fine-Mist Spray Bottle',
     packOptions: [
-      { label: '1 Spray (100 ml)', supply: '100 ml', price: 1499, mrp: 1999 },
+      { label: '1 Spray (15 ml)', supply: '15 ml', price: 1499, mrp: 1999 },
       {
         label: 'Twin Spray Pack',
-        supply: '200 ml Total',
+        supply: '30 ml Total',
         price: 2699,
         mrp: 3998,
         savingsNote: 'Save ₹299',

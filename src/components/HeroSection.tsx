@@ -113,13 +113,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </div>
 
           {/* Right Column: Hero Showcase Photography */}
-          <div className="lg:col-span-6 relative flex">
-            <div className="relative w-full rounded-2xl overflow-hidden bg-[#133A22] shadow-lg border border-[#E2E5DA] min-h-[340px] sm:min-h-[420px] lg:min-h-[470px]">
+          <div className="lg:col-span-6 relative flex items-center">
+            <div className="relative w-full rounded-2xl overflow-hidden bg-[#133A22] shadow-lg border border-[#E2E5DA] aspect-[4/4.3] sm:aspect-[4/4] lg:aspect-[5/4.8] max-h-[560px]">
               <img
                 src={HERO_IMAGE_URL}
-                alt="Arogyansh Ayurvedic Nutraceutical Capsules and Herbal Active Spray with fresh Tulsi leaves, Ashwagandha roots, saffron, and brass mortar"
+                alt="Arogyansh Ayurvedic Boost & Max Power Capsules and Power Spray combo with fresh herbs"
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-[50%_58%]"
               />
               <div className="absolute inset-0 bg-gradient-to-tr from-[#0B2214]/35 via-transparent to-[#0B2214]/20 pointer-events-none" />
 
