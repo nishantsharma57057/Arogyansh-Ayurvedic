@@ -5,10 +5,9 @@ export const WHATSAPP_BASE_URL = `https://wa.me/${WHATSAPP_NUMBER}`;
 export const FACEBOOK_PAGE_URL =
   'https://www.facebook.com/profile.php?id=61597680080745';
 export const WEBSITE_URL = 'https://arogyanshayurvedic.com/';
-export const SUPPORT_EMAIL = 'care@arogyanshayurvedic.com';
-export const BUSINESS_ADDRESS =
-  'Arogyansh Ayurvedic, Sector 62, Noida, Uttar Pradesh – 201309, India';
-export const FSSAI_LICENSE_LABEL = 'FSSAI Lic. No.: ____________';
+export const SUPPORT_EMAIL = 'arogyansh.ayurvedic.official@gmail.com';
+export const DELIVERY_COVERAGE = 'Arogyansh Ayurvedic · Delivering across India';
+export const SUPPORT_HOURS = 'Mon–Sat, 10:00 AM – 7:00 PM';
 export const COMPLIANCE_DISCLAIMER =
   'These products are Ayurvedic dietary supplements and are not intended to diagnose, treat, cure or prevent any disease. Consult your physician before use, especially if pregnant, nursing or on medication. For adults (18+) only.';
 

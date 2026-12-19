@@ -23,6 +23,7 @@ import { AccountModal, WishlistDrawer } from './components/StoreModals';
 import { ProductPage } from './components/ProductPage';
 import { PolicyPages, PolicyRoute } from './components/PolicyPages';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import { WEBSITE_URL } from './utils/whatsapp';
 import { trackAddToCart, trackPageView } from './utils/metaPixel';
 
 const POLICY_ROUTES: PolicyRoute[] = [
@@ -92,7 +93,7 @@ export default function App() {
     return getProductBySlug(slug) ?? null;
   }, [currentPath, activePolicyRoute]);
 
-  // Update document title and fire Meta Pixel PageView on SPA navigation
+  // Update page metadata and fire Meta Pixel PageView on SPA navigation
   useEffect(() => {
     if (activeProduct) {
       document.title = `${activeProduct.name} — Arogyansh Ayurvedic`;
@@ -101,6 +102,11 @@ export default function App() {
     } else {
       document.title = 'Arogyansh Ayurvedic — Healthy Life, Live Strong';
     }
+
+    document.querySelector('meta[property="og:url"]')?.setAttribute(
+      'content',
+      new URL(activeProduct ? activeProduct.slug : activePolicyRoute ? activePolicyRoute.slice(1) : '', WEBSITE_URL).href
+    );
 
     if (isFirstRender.current) {
       isFirstRender.current = false;

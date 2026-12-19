@@ -7,7 +7,7 @@ import {
   Flower2,
   Microscope,
   Sprout,
-  BadgeCheck,
+  MapPin,
   Droplets,
   FileCheck,
   MessageCircle,
@@ -35,7 +35,7 @@ const CONCERN_ICONS = {
 const PROMISE_ICONS = {
   microscope: Microscope,
   sprout: Sprout,
-  'badge-check': BadgeCheck,
+  'map-pin': MapPin,
   droplets: Droplets,
   'file-check': FileCheck,
   message: MessageCircle,
@@ -137,7 +137,7 @@ export const ConcernsAndPromise: React.FC<ConcernsAndPromiseProps> = ({
             </h2>
             <p className="mt-3 text-[15px] leading-relaxed text-[#526356]">
               We believe in transparent, plant-based Ayurvedic nutrition built
-              around clean labels, FSSAI compliance, and accessible support.
+              around clean labels and accessible support.
             </p>
           </div>
 

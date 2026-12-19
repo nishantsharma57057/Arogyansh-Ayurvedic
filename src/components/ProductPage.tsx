@@ -5,7 +5,7 @@ import {
   Heart,
   Leaf,
   MessageCircle,
-  ShieldCheck,
+  MapPin,
   ShoppingBag,
   Truck,
   Banknote,
@@ -273,8 +273,8 @@ export const ProductPage: React.FC<ProductPageProps> = ({
                 <span>100% Plant Based</span>
               </div>
               <div className="flex items-center gap-2 text-[12px] font-semibold text-[#133A22]">
-                <ShieldCheck className="w-4 h-4 text-[#6B7540] shrink-0" />
-                <span>FSSAI Certified</span>
+                <MapPin className="w-4 h-4 text-[#6B7540] shrink-0" />
+                <span>Across India</span>
               </div>
               <div className="flex items-center gap-2 text-[12px] font-semibold text-[#133A22]">
                 <Banknote className="w-4 h-4 text-[#B8933C] shrink-0" />

@@ -1,10 +1,9 @@
 import React from 'react';
 import {
-  ShieldCheck,
+  MapPin,
   Leaf,
   Truck,
   Sparkles,
-  CheckCircle2,
   Banknote,
 } from 'lucide-react';
 import { HERO_IMAGE_URL } from '../data/storeData';
@@ -16,14 +15,13 @@ interface HeroSectionProps {
 
 const TRUST_GUARANTEES = [
   { label: '100% Plant Based', icon: Leaf },
-  { label: 'FSSAI Certified', icon: ShieldCheck },
+  { label: 'Delivery Across India', icon: MapPin },
   { label: 'Cash on Delivery', icon: Banknote },
   { label: 'Free Shipping Above ₹999', icon: Truck },
 ];
 
 const MARQUEE_ITEMS = [
   '100% Plant Based',
-  'FSSAI Certified',
   'Nano-Formulated for Better Absorption',
   'Zero Artificial Additives',
   'Cash on Delivery Available',
@@ -95,10 +93,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </div>
               <div>
                 <div className="text-[19px] sm:text-[22px] font-extrabold text-[#B8933C] tracking-tight leading-tight">
-                  FSSAI Certified
+                  Across India
                 </div>
                 <div className="mt-1 text-[12px] font-medium text-[#5A6A5E]">
-                  Clean Label Supplements
+                  Nationwide Delivery
                 </div>
               </div>
               <div>
@@ -123,13 +121,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               />
               <div className="absolute inset-0 bg-gradient-to-tr from-[#0B2214]/35 via-transparent to-[#0B2214]/20 pointer-events-none" />
 
-              {/* Top-Right Certification Callout */}
-              <div className="absolute top-4 right-4 bg-white/95 backdrop-blur-sm px-3.5 py-2 rounded-md shadow-md border border-[#E6E8DF] flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-[#133A22] shrink-0" />
-                <span className="text-[12px] font-semibold text-[#133A22] whitespace-nowrap">
-                  FSSAI Certified
-                </span>
-              </div>
 
               {/* Bottom-Left Cash on Delivery Callout */}
               <div className="absolute bottom-4 left-4 bg-white/95 backdrop-blur-sm px-3.5 py-2 rounded-md shadow-md border border-[#E6E8DF] flex items-center gap-2">

@@ -154,7 +154,7 @@ export const PRODUCTS: Product[] = [
     imageClassName: 'object-[50%_52%]',
     concerns: ['energy-fitness', 'men-health', 'brain-care'],
     shortDescription:
-      'Our signature combo of Arogyansh Nutraceutical Capsules and Herbal Active Spray to support daily energy, focus and fitness.',
+      'Our signature combo of Arogyansh Nutraceutical Capsules and Herbal Oil.',
     keyIngredients: [
       'Kashmiri Saffron Stigma',
       'Nano-Emulsified Shilajit',
@@ -162,7 +162,7 @@ export const PRODUCTS: Product[] = [
       'Wild Ashwagandha Extract',
     ],
     dosage:
-      'Take 1 capsule morning and night after meals. Spray 2-3 times on tired muscles after workout or long work hours.',
+      'Take 1 capsule morning and night after meals. For the Herbal Oil, follow the usage directions on the product label.',
     netQuantity: '60 Capsules + 15 ml Herbal Oil',
     packOptions: [
       { label: 'Complete Kit', supply: '1 Month Supply', price: 2999, mrp: 4499 },
@@ -388,7 +388,7 @@ export const SCIENCE_PILLARS = [
 export const SCIENCE_HIGHLIGHTS = [
   { value: '100%', label: 'Plant Based' },
   { value: 'Nano', label: 'Formulated Extracts' },
-  { value: 'FSSAI', label: 'Certified Quality' },
+  { value: 'India', label: 'Nationwide Delivery' },
   { value: 'COD', label: 'Cash on Delivery' },
 ];
 
@@ -406,10 +406,10 @@ export const WHY_AROGYANSH = [
     icon: 'sprout' as const,
   },
   {
-    title: 'FSSAI Certified',
+    title: 'Nationwide Delivery',
     description:
-      'Formulated and packaged in compliance with FSSAI food safety standards for reliable everyday dietary supplementation.',
-    icon: 'badge-check' as const,
+      'Arogyansh Ayurvedic delivers across India.',
+    icon: 'map-pin' as const,
   },
   {
     title: 'Aqueous Extraction Process',

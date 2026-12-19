@@ -3,11 +3,11 @@ import { Phone, Mail, MessageCircle, ExternalLink } from 'lucide-react';
 import { BRAND_LOGO_URL, ConcernId } from '../data/storeData';
 import {
   buildWhatsAppUrl,
-  BUSINESS_ADDRESS,
+  DELIVERY_COVERAGE,
   COMPLIANCE_DISCLAIMER,
   DISPLAY_PHONE,
   FACEBOOK_PAGE_URL,
-  FSSAI_LICENSE_LABEL,
+  SUPPORT_HOURS,
   SUPPORT_EMAIL,
   TEL_HREF,
 } from '../utils/whatsapp';
@@ -54,10 +54,6 @@ export const Footer: React.FC<FooterProps> = ({
               Healthy Life, Live Strong. Classical Indian Ayurvedic botanicals
               combined with nano-formulation for everyday energy, strength, and
               active living.
-            </p>
-
-            <p className="mt-3 text-[12px] font-semibold text-[#E6CB83] tracking-wide">
-              {FSSAI_LICENSE_LABEL}
             </p>
 
             <div className="mt-5 flex items-center gap-2.5">
@@ -231,10 +227,10 @@ export const Footer: React.FC<FooterProps> = ({
                   {DISPLAY_PHONE}
                 </a>
               </p>
-              <p>Mon–Sat, 9:00 AM – 6:00 PM IST</p>
-              <p>{SUPPORT_EMAIL}</p>
+              <p>{SUPPORT_HOURS}</p>
+              <p><a href={`mailto:${SUPPORT_EMAIL}`} className="break-all hover:text-[#E6CB83]">{SUPPORT_EMAIL}</a></p>
               <p className="text-[12.5px] leading-relaxed text-[#8DA494]">
-                {BUSINESS_ADDRESS}
+                {DELIVERY_COVERAGE}
               </p>
               <a
                 href={whatsappSupportUrl}

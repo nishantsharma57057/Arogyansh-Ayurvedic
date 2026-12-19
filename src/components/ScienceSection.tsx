@@ -73,7 +73,7 @@ export const ScienceSection: React.FC = () => {
                 better absorption
               </h3>
               <p className="mt-2 text-[13px] font-medium text-[#D0AC54] tracking-wide">
-                100% Plant Based · FSSAI Certified
+                100% Plant Based
               </p>
             </div>
 

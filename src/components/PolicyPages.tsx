@@ -11,7 +11,8 @@ import {
 } from 'lucide-react';
 import {
   buildWhatsAppUrl,
-  BUSINESS_ADDRESS,
+  DELIVERY_COVERAGE,
+  SUPPORT_HOURS,
   COMPLIANCE_DISCLAIMER,
   DISPLAY_PHONE,
   FACEBOOK_PAGE_URL,
@@ -133,13 +134,13 @@ export const PolicyPages: React.FC<PolicyPagesProps> = ({
 
                   <div className="flex items-start gap-3">
                     <Mail className="w-5 h-5 text-[#133A22] shrink-0 mt-0.5" />
-                    <div>
+                    <div className="min-w-0">
                       <div className="text-[12px] font-bold uppercase tracking-wider text-[#6B7540]">
                         Email Support
                       </div>
                       <a
                         href={`mailto:${SUPPORT_EMAIL}`}
-                        className="mt-1 inline-block text-[15px] font-semibold text-[#13261A] hover:text-[#133A22]"
+                        className="mt-1 inline-block break-all text-[15px] font-semibold text-[#13261A] hover:text-[#133A22]"
                       >
                         {SUPPORT_EMAIL}
                       </a>
@@ -153,7 +154,7 @@ export const PolicyPages: React.FC<PolicyPagesProps> = ({
                         Support Hours
                       </div>
                       <p className="mt-1 text-[14px] text-[#3B4B3F]">
-                        Monday – Saturday, 9:00 AM – 6:00 PM IST
+                        {SUPPORT_HOURS}
                       </p>
                     </div>
                   </div>
@@ -164,10 +165,10 @@ export const PolicyPages: React.FC<PolicyPagesProps> = ({
                     <MapPin className="w-5 h-5 text-[#133A22] shrink-0 mt-0.5" />
                     <div>
                       <div className="text-[12px] font-bold uppercase tracking-wider text-[#6B7540]">
-                        Business Address
+                        Delivery Coverage
                       </div>
                       <p className="mt-1 text-[14.5px] leading-relaxed text-[#2A3C30]">
-                        {BUSINESS_ADDRESS}
+                        {DELIVERY_COVERAGE}
                       </p>
                     </div>
                   </div>
